@@ -1,0 +1,167 @@
+---
+title: "VTPEH 6270 - Check Point 06"
+subtitle: "Statistical Analyses"
+author: "Jiaru Wei"
+date: "`r Sys.Date()`"
+editor_options:
+  chunk_output_type: console
+output:
+  pdf_document:
+    latex_engine: xelatex
+    toc: true
+    toc_depth: 1
+    number_sections: true
+bibliography: references.bib
+csl: apa.csl
+urlcolor: blue
+---
+
+```{r setup, include = FALSE}
+
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE)
+
+```
+
+# Instructions
+
+This document is for instructions only. Please create your own R markdown document as a basis for the rest of the project. The document should respect the following criteria:
+
+- Is a PDF  
+- Includes headers as relevant, and a table of content  
+- Includes all R code  
+- Includes all figures  
+- **Includes a link to the GitHub repository** that contains the documents (data, scripts, etc as relevant) to replicate this report  
+- Console output may or may not be printed, as relevant  
+- Is understandable and pleasant to navigate (e.g., avoid printing full data set within the report)  
+
+**Note:** Formatting errors will be penalized.
+
+Sections from previous reports can be re-used if relevant. Any section of the report can be revised as the project develops. **The goal of this Check Point is to practice data analysis, in particular hypothesis testing and reporting.**
+
+```{r}
+
+library(readr)
+
+covid_data <- read_csv("NYS_Statewide_COVID-19_Testing_2023.csv")
+
+```
+
+
+- **Research Question**
+
+Select one focused research question that examines the association between two or more variables A and B (e.g., "Does X influence Y?", "Is Y associated with Z?", "Does Y occur more frequently in group 1 than group 2?").
+
+**This report examines whether the number of new positive COVID-19 cases is associated with the total number of COVID-19 tests performed across New York State counties in 2023.**
+
+- **Scientific Plausibility and Context**
+
+Explain why this association makes sense from a scientific perspective. Include at least three relevant citations that provide background for your research question and expected outcome if relevant. **Use proper citation formatting** (e.g., see https://yihui.org/rmarkdown-cookbook/bibliography).
+
+
+**COVID-19 testing plays a critical role in public health surveillance by identifying infected individuals and monitoring disease transmission across populations. Higher testing volumes are often associated with increased detection of cases, as more extensive screening captures both symptomatic and asymptomatic infections. Previous studies have shown that testing frequency and accessibility strongly influence reported case counts and the interpretation of epidemic trends [@larremore2021; @peto2020; @mina2020]. Therefore, examining the association between testing volume and new positive cases is important for understanding how surveillance data reflect the burden of COVID-19 across regions.**
+
+# Material & Methods
+
+## Data
+
+Describe how the data were found, and how they were collected.
+
+If relevant, include any required data cleaning, subsetting or transformation here such as derived variables (e.g., BMI from height/weight, time intervals from dates, ratios, z-scores, log transformations) or mathematical transformations (e.g., to reach normality or linearity).
+
+**The dataset used in this analysis was obtained from the New York State Department of Health, which provides publicly available data on COVID-19 testing and case counts across counties in New York State. The dataset includes daily records for each county in 2023, with variables such as the number of new positive cases, total number of tests performed, and test positivity rates.**
+
+**For this analysis, we focused on the association between the number of new positive cases ("New Positives") and the total number of tests performed ("Total Number of Tests Performed"). The dataset was imported into R using the readr package.**
+
+**Basic data cleaning steps included checking variable names, inspecting missing values, and ensuring that variables of interest were correctly formatted as numeric variables. No major transformations were required for this analysis, as the variables were already in a usable format for visualization and regression analysis.**
+
+## Statistical Analyses
+
+Pick the appropriate statistical approach. Include all the appropriate steps for the approach you picked (e.g., assumption checks, model selection, post-hoc analyses, as relevant).
+
+**To examine the association between the number of new positive COVID-19 cases and the total number of tests performed, we first conducted a visual assessment using a scatter plot. This allowed us to explore the potential linear relationship between the two variables.**
+
+**We then fitted a simple linear regression model, with the number of new positive cases as the outcome variable and the total number of tests performed as the explanatory variable. This approach was chosen because both variables are continuous, and the goal was to assess whether there is a linear association between them.**
+
+**Model assumptions were evaluated by examining the linearity of the relationship, the distribution of residuals, and the presence of extreme outliers. These checks help ensure that the regression model provides a reasonable fit to the data.**
+
+```{r}
+
+library(ggplot2)
+
+ggplot(covid_data, aes(x = `Total Number of Tests Performed`, 
+                       y = `New Positives`)) +
+  geom_point(alpha = 0.5) +
+  geom_smooth(method = "lm") +
+  labs(x = "Total Tests", y = "New Positive Cases")
+
+
+model <- lm(`New Positives` ~ `Total Number of Tests Performed`, data = covid_data)
+
+summary(model)
+
+par(mfrow = c(2,2))
+
+plot(model)
+
+```
+
+
+## Code
+
+Include your code on a GitHub repository and provide the link here. The repository should contain the documents (data, scripts, etc as relevant) to replicate this report. It can be the same repository as submitted before, or a new one.
+
+
+
+
+
+# Results
+
+The results should include:
+
+- **Visualization.** Create plots that directly address your research question using appropriate visualization types to explore the potential association between your variables.
+
+- **Statistical Analyses.** Report relevant statistics from the approach you picked, and their interpretation.
+
+# Conclusions
+
+Discuss your results in relation to your introduction (e.g., does it align with other reports from the literature, with your expectations, etc.).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+# AI Use Disclosure Statement
+
+*As part of this assignment, please indicate whether you used any AI-based tools (e.g., ChatGPT, Claude, Copilot, Gemini, etc.). Indicate:*
+
+* *Did you use AI? Yes \ No*
+
+* *If yes: Write a short disclosure statement (2–3 sentences) describing:*
+
+* *Which tool(s) you used.*
+
+* *How you used it (e.g., to help decide on an analysis approach, to generate a first draft of code, to improve or debug code you had written yourself, etc.).*
+
+*Example: “This document was generated using Claude to generate original code, which was then reviewed and adjusted” or "This document was generate using ChatGPT to assist with debugging of code generated by the author".*
+
+*Please keep your statement brief and honest. The goal is transparency, not detail: we do not need exact prompts or transcripts, just a clear sense of how AI supported this work.*
+
+
+This task utilizes ChatGPT to assist in generating and formatting R Markdown content and R code for data cleaning, documentation writing, and visualization processing. Simultaneously, ChatGPT is employed to debug errors and optimize chart effects. Gemini is also used to check grammar and spelling errors during paragraph writing.
+
